@@ -18,7 +18,15 @@
 </style><style>
 .nav-group{display:grid;gap:3px}.nav-group-toggle{width:100%;position:relative}.nav-group-toggle.active{background:#edf3ee;color:var(--green)}.nav-chevron{margin-left:auto;font-size:14px;transition:transform .18s}.nav-group.open .nav-chevron{transform:rotate(180deg)}.nav-sub{display:none;margin:0 0 5px 29px;padding-left:12px;border-left:1px solid var(--line);gap:3px}.nav-group.open .nav-sub{display:grid}.nav-sub button{font-size:12px;padding:8px 10px;color:#858c86;font-weight:500}.nav-sub button.active{background:#edf3ee;color:var(--green);font-weight:700}.nav-subdot{width:6px;height:6px;border-radius:50%;background:#b8c0b9}.nav-sub button.active .nav-subdot{background:var(--green)}
 .calviewtoggle button{min-width:86px}.cal-search{width:170px}.calactions .primary{white-space:nowrap}@media(max-width:900px){.cal-search{width:100%}}
-</style><style>.hide-cancelled{display:flex;align-items:center;gap:6px;font-size:11px;color:#69736b;white-space:nowrap}.hide-cancelled input{accent-color:var(--green)}.calactions{flex-wrap:wrap}</style></head>
+</style><style>.hide-cancelled{display:flex;align-items:center;gap:6px;font-size:11px;color:#69736b;white-space:nowrap}.hide-cancelled input{accent-color:var(--green)}.calactions{flex-wrap:wrap}</style><style>
+.schedulegrid .timecell,.schedulegrid .slot{height:38px;min-height:38px;box-sizing:border-box}
+.schedulegrid .slot{overflow:visible;padding:2px;z-index:1}
+.schedulegrid .slot:has(.appt){z-index:3}
+.schedulegrid .appt{position:relative;min-height:31px;height:auto;box-shadow:0 1px 2px #15251a12;padding:5px 6px}
+.schedulegrid .appt strong{font-size:10px}
+.schedulegrid .appt small{font-size:9px}
+.schedulegrid .timecell{padding-top:5px}
+</style></head>
 <body>
 <div class="shell">
 <aside class="sidebar">
