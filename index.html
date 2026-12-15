@@ -317,7 +317,15 @@ function flipService(i){barberServices[i].active=!barberServices[i].active;rende
 function renderReports(){const el=document.getElementById('reportStats');if(!el)return;let revenue=bookings.reduce((a,b)=>a+Number(b.price||0),0),avg=bookings.length?revenue/bookings.length:0,unique=new Set(bookings.map(b=>b.client)).size;el.innerHTML='<div class="card statcard"><div class="stathead">Service revenue</div><div class="statvalue">'+cash(revenue)+'</div></div><div class="card statcard"><div class="stathead">Appointments</div><div class="statvalue">'+bookings.length+'</div></div><div class="card statcard"><div class="stathead">Average ticket</div><div class="statvalue">'+cash(avg)+'</div></div><div class="card statcard"><div class="stathead">Clients served</div><div class="statvalue">'+unique+'</div></div>';document.getElementById('reportBars').innerHTML=barbers.map(b=>{let v=bookings.filter(x=>x.barber===b.name).reduce((a,x)=>a+Number(x.price||0),0);return '<div class="staff"><div class="staffname">'+esc(b.name)+'</div><b>'+cash(v)+'</b></div>'}).join('');document.getElementById('reportServices').innerHTML=barberServices.map(s=>{let a=bookings.filter(b=>b.service===s.name);return '<div class="staff"><div class="staffname">'+esc(s.name)+'<div class="staffmeta">'+a.length+' bookings</div></div><b>'+cash(a.reduce((n,b)=>n+Number(b.price||0),0))+'</b></div>'}).join('')}
 function loadStudioSettings(){try{let o=JSON.parse(localStorage.getItem('barberos-studio-settings')||'{}');Object.keys(o).forEach(id=>{let e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=!!o[id];else e.value=o[id]}})}catch(e){}}
 function saveStudioSettings(){let o={};['studioName','studioPhone','studioEmail','studioInterval','studioCancel','studioReminder','studioNotify','studioOpen','studioClose','studioZone'].forEach(id=>{let e=document.getElementById(id);if(e)o[id]=e.type==='checkbox'?e.checked:e.value});try{localStorage.setItem('barberos-studio-settings',JSON.stringify(o))}catch(e){}alert('Settings saved in this browser demo.')}
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));let target=document.getElementById(id);if(!target)return;target.classList.add('active');document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));let names={overview:'Overview',calendar:'Calendar',appointments:'Appointments',clients:'Clients',team:'Team',payments:'Payments',services:'Services',reports:'Reports',settings:'Settings'};document.getElementById('pageTitle').textContent=names[id]||id;if(id==='appointments')renderAppointments();if(id==='calendar')renderCalendar();if(id==='services')renderServices();if(id==='reports')renderReports();if(id==='clients')renderClients();if(id==='team')renderTeam()}
+function showView(id,save=true){
+ const target=document.getElementById(id);if(!target||!target.classList.contains('view'))id='overview';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+ document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ const names={overview:'Overview',calendar:'Calendar',appointments:'Appointments',clients:'Clients',team:'Team',payments:'Payments',services:'Services',reports:'Reports',settings:'Settings'};
+ document.getElementById('pageTitle').textContent=names[id]||id;
+ if(save){try{localStorage.setItem('barberos-current-view',id)}catch(e){};if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+ if(id==='appointments')renderAppointments();if(id==='calendar')renderCalendar();if(id==='services')renderServices();if(id==='reports')renderReports();if(id==='clients')renderClients();if(id==='team')renderTeam();if(id==='payments')renderPayments();
+}
 document.querySelectorAll('.nav button[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 let selectedBarberNames=new Set(barbers.map(b=>b.name));
 function getSelectedBarberNames(){if(!(selectedBarberNames instanceof Set))selectedBarberNames=new Set(barbers.map(b=>b.name));return selectedBarberNames}
@@ -369,5 +377,12 @@ function removeWaitingClient(i){waitingList.splice(i,1);renderWaitingList();pers
 function renderPayments(){let body=document.getElementById('paymentRows');if(!body)return;body.innerHTML=bookings.slice().reverse().slice(0,12).map(b=>'<tr><td>'+esc(b.client)+'</td><td>'+esc(b.service)+'</td><td>'+esc(b.barber)+'</td><td>'+esc(b.date||'Dec 14, 2026')+'</td><td>'+status(b.status)+'</td><td>'+cash(b.price)+'</td></tr>').join('')}
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.getElementById('detailModal').addEventListener('click',e=>{if(e.target.id==='detailModal')closeDetail()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDetail()}});
 loadDemoState();loadStudioSettings();renderBarberFilter();document.getElementById('durationHours').addEventListener('change',syncDurationFields);document.getElementById('durationMinutes').addEventListener('change',syncDurationFields);fillBookingLists();renderServices();renderReports();renderAppointments();renderPayments();
+function restoreLastView(){
+ let saved='overview';try{saved=location.hash.slice(1)||localStorage.getItem('barberos-current-view')||'overview'}catch(e){}
+ if(!document.getElementById(saved)||!document.getElementById(saved).classList.contains('view'))saved='overview';
+ showView(saved,false);if(location.hash!=='#'+saved)history.replaceState(null,'','#'+saved);
+}
+window.addEventListener('hashchange',()=>{let id=location.hash.slice(1);if(id&&document.getElementById(id)?.classList.contains('view'))showView(id,false)});
+restoreLastView();
 </script>
 </body></html>
