@@ -221,36 +221,38 @@ function renderTeamPreview(){document.getElementById('teamPreview').innerHTML=ba
 let calDate=new Date(),calMode='day',blockedSlots=[],waitingList=[];
 const calHours=['9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM'];
 function dateLabel(d,opts={weekday:'long',month:'long',day:'numeric'}){return d.toLocaleDateString('en-US',opts)}
-function shiftDate(n){calDate.setDate(calDate.getDate()+n);renderCalendar()}
+function shiftDate(n){calDate.setDate(calDate.getDate()+n*(calMode==='week'?7:1));renderCalendar()}
 function goToday(){calDate=new Date();renderCalendar()}
 function setCalMode(m){calMode=m;document.getElementById('dayMode').classList.toggle('selected',m==='day');document.getElementById('weekMode').classList.toggle('selected',m==='week');renderCalendar()}
 function weekStart(d){let x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
-function timeToMinutes(value){let m=String(value||'').match(/(\\d{1,2}):(\\d{2})\\s*(AM|PM)/i);if(!m)return 9*60;return (Number(m[1])%12+(m[3].toUpperCase()==='PM'?12:0))*60+Number(m[2])}
+function timeToMinutes(value){
+ let m=String(value||'').trim().match(/^(\\d{1,2}):(\\d{2})(?:\\s*(AM|PM))?$/i);if(!m)return 9*60;
+ let h=Number(m[1]),mins=Number(m[2]);if(mins>59)return 9*60;
+ if(m[3])h=(h%12)+(m[3].toUpperCase()==='PM'?12:0);return h*60+mins;
+}
 function minutesToLabel(n){let h=Math.floor(n/60),m=n%60;return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM')}
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function renderCalendar(){
- const start=weekStart(calDate),week=document.getElementById('weekStrip'),search=(document.getElementById('calendarSearch')?.value||'').toLowerCase(),hideCancelled=document.getElementById('hideCancelled')?.checked;
+ const start=weekStart(calDate),week=document.getElementById('weekStrip'),search=(document.getElementById('calendarSearch')?.value||'').trim().toLowerCase(),hideCancelled=document.getElementById('hideCancelled')?.checked;
+ if(!week)return;
  week.innerHTML=Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(d.getDate()+i);let active=d.toDateString()===calDate.toDateString();return '<button class="weekday '+(active?'selected':'')+'" onclick="selectCalDate('+d.getTime()+')"><small>'+d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()+'</small><strong>'+d.getDate()+'</strong></button>'}).join('');
  document.getElementById('calDateTitle').textContent=calMode==='day'?dateLabel(calDate):dateLabel(start,{month:'short',day:'numeric'})+' – '+dateLabel(new Date(start.getFullYear(),start.getMonth(),start.getDate()+6),{month:'short',day:'numeric',year:'numeric'});
- const selected=getSelectedBarberNames(),crew=barbers.filter(b=>selected.has(b.name));
- let columns=calMode==='day'?crew:weekDaysForCalendar(start);
- let html='<div class="timehead"></div>'+columns.map((col)=>calMode==='day'?'<div class="barberhead"><span class="staffpic">'+col.initial+'</span><div><strong>'+col.name+'</strong><small>'+col.role+'</small></div></div>':'<div class="barberhead" style="justify-content:center"><div style="text-align:center"><strong>'+col.label+'</strong><small>'+col.date+'</small></div></div>').join('');
- const first=9*60,last=19*60,step=30;
+ const selected=getSelectedBarberNames(),crew=barbers.filter(b=>selected.has(b.name)),columns=calMode==='day'?crew:weekDaysForCalendar(start);
+ let html='<div class="timehead"></div>'+columns.map(col=>calMode==='day'?'<div class="barberhead"><span class="staffpic">'+esc(col.initial||initials(col.name))+'</span><div><strong>'+esc(col.name)+'</strong><small>'+esc(col.role||'Barber')+'</small></div></div>':'<div class="barberhead" style="justify-content:center"><div style="text-align:center"><strong>'+esc(col.label)+'</strong><small>'+esc(col.date)+'</small></div></div>').join('');
+ const first=7*60,last=20*60,step=5;
  for(let minute=first;minute<last;minute+=step){
   html+='<div class="timecell">'+(minute%60===0?minutesToLabel(minute):'')+'</div>';
   columns.forEach((col,j)=>{
    let day=calMode==='day'?new Date(calDate):new Date(start);if(calMode==='week')day.setDate(day.getDate()+j);
-   let key=dateKey(day),barberName=calMode==='day'?col.name:null;
-   let item=bookings.find(x=>(x.date||'2026-12-14')===key&&(calMode==='day'?x.barber===barberName:crew.some(bb=>bb.name===x.barber))&&(!hideCancelled||x.status!=='Cancelled')&&((x.client+' '+x.service+' '+x.barber).toLowerCase().includes(search))&&timeToMinutes(x.time)===minute);
-   let blocked=blockedSlots.find(x=>(x.date||'2026-12-14')===key&&(!barberName||x.barber===barberName)&&timeToMinutes(x.time||minutesToLabel(first+(Number(x.hour)||0)*60))===minute);
-   let card='';
-   if(item){let idx=bookings.indexOf(item),dur=Math.max(30,Number(item.duration)||30);card='<div class="appt '+(item.status==='Completed'?'completed':'')+(item.status==='Cancelled'?' cancelled':'')+'" style="height:'+Math.max(31,dur/30*36-5)+'px" draggable="true" data-index="'+idx+'" onclick="editAppointment('+idx+')" ondragstart="dragStart(event)" ondragend="dragEnd(event)"><strong>'+esc(item.client)+'</strong>'+esc(item.service)+'<small>'+esc(item.barber)+' · '+esc(item.time)+' · '+dur+' min</small></div>'}
-   else if(blocked)card='<div class="appt blocked" style="height:31px"><strong>Unavailable</strong>'+esc(blocked.label)+'<small>'+esc(blocked.barber)+'</small></div>';
-   let slotBarber=barberName||(crew[0]?.name||'');html+='<div class="slot" data-barber="'+esc(slotBarber)+'" data-date="'+key+'" data-minute="'+minute+'" data-hour="'+Math.floor((minute-first)/60)+'" data-day-offset="'+j+'" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropAppointment(event)" onclick="slotClick(event)">'+card+'</div>';
+   const key=dateKey(day),barberName=calMode==='day'?col.name:null;
+   const matches=bookings.map((b,i)=>({...b,_i:i})).filter(b=>(b.date||'2026-12-14')===key&&(calMode==='day'?b.barber===barberName:crew.some(bb=>bb.name===b.barber))&&(!hideCancelled||b.status!=='Cancelled')&&(!search||(String(b.client)+' '+String(b.service)+' '+String(b.barber)).toLowerCase().includes(search))&&timeToMinutes(b.time)===minute);
+   const blocked=blockedSlots.filter(x=>(x.date||'2026-12-14')===key&&(!barberName||x.barber===barberName)&&timeToMinutes(x.time||minutesToLabel(7*60+(Number(x.hour)||0)*60))===minute);
+   const cards=matches.map(item=>{const dur=Math.max(10,Number(item.duration)||30),height=Math.max(22,dur*1.6-2);return '<div class="appt '+(item.status==='Completed'?'completed':'')+(item.status==='Cancelled'?' cancelled':'')+'" style="height:'+height+'px" draggable="true" data-index="'+item._i+'" onclick="editAppointment('+item._i+')" ondragstart="dragStart(event)" ondragend="dragEnd(event)"><strong>'+esc(item.client)+'</strong><span>'+esc(item.service)+'</span><small>'+esc(item.barber)+' · '+esc(item.time)+'</small></div>'}).join('');
+   const blocks=blocked.map(x=>'<div class="appt blocked" style="height:'+Math.max(22,(Number(x.duration)||30)*1.6-2)+'px"><strong>Unavailable</strong><span>'+esc(x.label)+'</span><small>'+esc(x.barber)+'</small></div>').join('');
+   html+='<div class="slot" data-barber="'+esc(barberName||(crew[0]?.name||''))+'" data-date="'+key+'" data-minute="'+minute+'" onclick="slotClick(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropAppointment(event)">'+cards+blocks+'</div>';
   });
  }
- document.getElementById('calendarGrid').style.gridTemplateColumns='64px repeat('+Math.max(1,columns.length)+',minmax(150px,1fr))';
- document.getElementById('calendarGrid').innerHTML=html;
+ const grid=document.getElementById('calendarGrid');grid.style.gridTemplateColumns='64px repeat('+Math.max(1,columns.length)+',minmax(150px,1fr))';grid.innerHTML=html;
 }
 function weekDaysForCalendar(start){return Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);return {label:d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase(),date:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}})}
 
@@ -260,11 +262,30 @@ function dragStart(e){draggedIndex=Number(e.currentTarget.dataset.index);e.curre
 function dragEnd(e){e.currentTarget.classList.remove('dragging');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('dragover'))}
 function allowDrop(e){e.preventDefault();e.currentTarget.classList.add('dragover')}
 function leaveDrop(e){e.currentTarget.classList.remove('dragover')}
-function dropAppointment(e){e.preventDefault();let slot=e.currentTarget;slot.classList.remove('dragover');let idx=Number(e.dataTransfer.getData('text/plain'));if(!Number.isInteger(idx)||!bookings[idx])return;let b=bookings[idx];if(slot.dataset.barber)b.barber=slot.dataset.barber;b.date=slot.dataset.date;b.time=minutesToLabel(Number(slot.dataset.minute));b.status='Confirmed';renderCalendar();renderAppointments();persistDemoState()}
-function slotClick(e){if(e.target.closest('.appt'))return;let s=e.currentTarget;openModal();document.getElementById('newDate').value=s.dataset.date;let m=Number(s.dataset.minute),h=Math.floor(m/60);document.getElementById('newTime').value=String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if(s.dataset.barber){document.getElementById('newBarber').value=s.dataset.barber;onBookingBarberChange()}renderBookingTimes()}
-function editAppointment(i){let b=bookings[i];alert('Appointment details · '+b.client+'\n'+b.service+'\n'+b.barber+' · '+b.time+'\n\nDemo: use drag and drop to reschedule.')}
-function openBlockModal(){let label=prompt('Block reason (e.g. Lunch, Break, Day off):','Lunch');if(!label)return;let barber=prompt('Barber name (Alex Morgan, David Lee, Mike Johnson, Chris Carter):','Alex Morgan');if(!barbers.some(b=>b.name===barber)){alert('Choose one of the listed demo barbers.');return}let hour=Number(prompt('Start hour index 0–9 (0 = 9:00 AM, 9 = 6:00 PM):','3'));if(!Number.isInteger(hour)||hour<0||hour>9)return;blockedSlots.push({label,barber,hour,dayOffset:calMode==='week'?0:0});renderCalendar()}
-
+function dropAppointment(e){
+ e.preventDefault();let slot=e.currentTarget;slot.classList.remove('dragover');let idx=Number(e.dataTransfer.getData('text/plain'));if(!Number.isInteger(idx)||!bookings[idx])return;
+ let b=bookings[idx];if(calMode==='day'&&slot.dataset.barber)b.barber=slot.dataset.barber;b.date=slot.dataset.date;b.time=minutesToLabel(Number(slot.dataset.minute));b.status='Confirmed';
+ renderCalendar();renderAppointments();persistDemoState();
+}
+function slotClick(e){
+ if(e.target.closest('.appt'))return;let s=e.currentTarget;openModal();document.getElementById('newDate').value=s.dataset.date;
+ let m=Number(s.dataset.minute),h=Math.floor(m/60);document.getElementById('newTime').value=String(h).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ if(s.dataset.barber){document.getElementById('newBarber').value=s.dataset.barber;onBookingBarberChange()}renderBookingTimes();
+}
+function editAppointment(i){openAppointmentDetail(i)}
+function openBlockModal(){
+ document.getElementById('blockDate').value=dateKey(calDate);
+ document.getElementById('blockBarber').innerHTML='<option value="All barbers">All barbers</option>'+barbers.map(b=>'<option>'+esc(b.name)+'</option>').join('');
+ if(calMode==='day'&&getSelectedBarberNames().size===1)document.getElementById('blockBarber').value=[...getSelectedBarberNames()][0];
+ document.getElementById('blockReason').value='Lunch';document.getElementById('blockStart').value='12:00';document.getElementById('blockDuration').value='60';document.getElementById('blockModal').classList.add('show');
+}
+function closeBlockModal(){document.getElementById('blockModal').classList.remove('show')}
+function saveBlockedTime(){
+ const date=document.getElementById('blockDate').value,barber=document.getElementById('blockBarber').value,label=document.getElementById('blockReason').value.trim(),time=document.getElementById('blockStart').value,duration=Number(document.getElementById('blockDuration').value);
+ if(!date||!label||!time||!duration){alert('Please complete the block time details.');return}
+ const p=time.split(':').map(Number),labelTime=minutesToLabel(p[0]*60+p[1]),names=barber==='All barbers'?barbers.map(b=>b.name):[barber];
+ names.forEach(name=>blockedSlots.push({date,barber:name,label,time:labelTime,duration}));closeBlockModal();renderCalendar();persistDemoState();
+}
 function renderPayments(){document.getElementById('paymentRows').innerHTML=bookings.slice(0,8).map((b,i)=>'<tr><td><div class="customer"><span class="initial">'+initials(b.client)+'</span>'+b.client+'</div></td><td>'+b.service+'</td><td>'+b.barber+'</td><td>Dec 14, 2026</td><td>'+status('Paid')+'</td><td><strong>$'+b.price+'.00</strong></td></tr>').join('')}
 
 function demoCreate(){let n=document.getElementById('newClient').value.trim();closeModal();alert(n?'Demo only: appointment form previewed for '+n+'. No data was saved.':'Demo only: no data was saved.')}
