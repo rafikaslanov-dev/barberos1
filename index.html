@@ -26,7 +26,72 @@
 .schedulegrid .appt strong{font-size:10px}
 .schedulegrid .appt small{font-size:9px}
 .schedulegrid .timecell{padding-top:5px}
-</style></head>
+</style>
+<style id="barberos-squire-inspired-refresh">
+:root{--ink:#20252d;--muted:#7b8490;--line:#e7eaf0;--paper:#f5f6f8;--white:#fff;--green:#263746;--green2:#edf1f5;--gold:#b18a55;--shadow:0 2px 10px rgba(20,32,48,.045)}
+body{background:#f5f6f8;color:#20252d;font-family:'DM Sans',Arial,sans-serif}
+.sidebar{background:#fff;border-right:1px solid #e6e9ee;padding:24px 14px}
+.brand{font-size:19px;color:#20252d;padding-bottom:30px}
+.brandmark{background:#263746;border-radius:8px}
+.brand span{color:#263746}
+.navlabel{color:#9aa2ad;font-size:9px;letter-spacing:1.1px}
+.nav{gap:3px}
+.nav button{color:#66717e;border-radius:7px;padding:10px 11px;font-size:12px;font-weight:600}
+.nav button.active{background:#edf1f5;color:#263746}
+.nav button:hover:not(.active){background:#f5f7f9}
+.location{background:#f7f8fa;border-color:#e8ebef;border-radius:9px}
+.profile{border-color:#e8ebef}
+.main{padding:28px 36px 44px}
+.topbar{margin-bottom:25px}
+.topbar h1{font-size:24px;color:#20252d}
+.eyebrow{color:#89929e}
+.primary{background:#263746;border-radius:7px;box-shadow:none}
+.primary:hover{background:#172633}
+.datepill,.iconbtn,.filter,.search,.caltoolbtn,.calnavbtn,.ghost{border-color:#e2e6ec;border-radius:7px;color:#566170}
+.card,.pagecard,.panel{border:1px solid #e7eaf0;border-radius:10px;box-shadow:0 1px 3px rgba(20,32,48,.025)}
+.statcard{padding:18px 19px}
+.stathead{color:#77818e}
+.staticon{background:#f0f3f6;color:#263746;border-radius:7px}
+.statvalue{color:#20252d;font-size:24px}
+.trend{color:#47765d}
+.panel{padding:19px}
+.panelhead h3{font-size:13px;color:#28313b}
+th{color:#8993a0;letter-spacing:.55px;font-size:9px}
+td{color:#3c4652;border-color:#eff1f4}
+tbody tr:hover{background:#f8f9fb}
+.status{background:#edf4ef;color:#47765d;border-radius:5px}
+.status.pending{background:#fbf3e8;color:#9b7543}
+.toolbar{gap:9px}
+.search,.filter{padding:9px 11px;background:#fff}
+.clientcard,.settinggroup{border-color:#e7eaf0;border-radius:9px;background:#fff}
+.modalback{background:rgba(24,34,46,.48);backdrop-filter:blur(2px)}
+.modal{border-radius:11px;box-shadow:0 18px 55px rgba(15,25,40,.18);padding:24px}
+.modal input,.modal select,.settinggroup input,.settinggroup select{border-color:#e1e6ec;border-radius:7px}
+.modal label,.settinggroup label{color:#687482}
+.calpage{border-radius:10px}
+.caltoolbar{padding:16px 18px;border-color:#e7eaf0}
+.caldate h3{font-size:14px;color:#26313d}
+.calnavbtn{background:#fff}
+.calviewtoggle{background:#f2f4f7;border-color:#e6e9ee;border-radius:7px}
+.calviewtoggle button.selected{color:#263746}
+.weekstrip{border-color:#e7eaf0}
+.weekday{border-radius:7px}
+.weekday.selected{background:#edf1f5;border-color:#dfe5ec;color:#263746}
+.weekday.selected strong{color:#263746}
+.schedulegrid{background:#fff}
+.timehead,.barberhead{border-color:#e8ebf0}
+.barberhead strong{color:#303a46}
+.timecell,.slot{border-color:#edf0f3}
+.slot:hover{background:#f8fafb}
+.appt{border-radius:5px;background:#edf2f6;border-left-color:#607f98;color:#354d60}
+.appt.completed{background:#f1f3f5;border-color:#b9c2cc;color:#6d7783}
+.appt.blocked{background:#f8f2e9;border-color:#c5a16e;color:#8b6d43}
+.slot.dragover{background:#eef3f7;outline-color:#728da4}
+@media(max-width:1050px){.main{padding:23px 20px}}
+@media(max-width:680px){.sidebar{background:#fff;border-top:1px solid #e4e8ed}.nav button.active{background:#edf1f5;color:#263746}.main{padding:18px 13px 26px}.topbar h1{font-size:21px}}
+</style>
+
+</head>
 <body>
 <div class="shell">
 <aside class="sidebar">
