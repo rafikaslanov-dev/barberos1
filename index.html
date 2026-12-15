@@ -91,6 +91,31 @@ tbody tr:hover{background:#f8f9fb}
 @media(max-width:680px){.sidebar{background:#fff;border-top:1px solid #e4e8ed}.nav button.active{background:#edf1f5;color:#263746}.main{padding:18px 13px 26px}.topbar h1{font-size:21px}}
 </style>
 
+<style id="calendar-squire-layout">
+.caltoolbar-squire{display:block;padding:15px 20px 0;border-bottom:0}
+.calcontrol-row{display:flex;flex-direction:column;gap:12px}
+.calprimary-controls,.calsecondary-controls{display:flex;align-items:center;gap:9px;min-width:0}
+.calprimary-controls{padding-bottom:11px;border-bottom:1px solid #edf0f3}
+.cal-search{width:245px;height:36px;flex:0 1 245px;font-size:12px}
+.cal-add{height:36px;padding:0 15px;white-space:nowrap;font-size:12px}
+.calviewtoggle{height:36px;align-items:center;padding:3px;margin-left:3px}
+.calviewtoggle button{height:28px;min-width:88px;padding:0 13px;font-size:11px}
+.calsecondary-controls{min-height:36px;flex-wrap:wrap}
+.calfilter-label{font-size:11px;font-weight:700;color:#66717e;margin-right:2px}
+.hide-cancelled{height:34px;padding:0 10px;border:1px solid #e2e6ec;border-radius:7px;background:#fff;font-size:11px}
+.hide-cancelled input{width:14px;height:14px;margin:0}
+.barber-filter-trigger{height:34px;min-width:150px;text-align:left;font-size:11px}
+.calcontrol-divider{height:22px;width:1px;background:#e7eaf0;margin:0 3px}
+.caltoolbtn{height:34px;padding:0 13px;font-size:11px;white-space:nowrap}
+.caldate-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 0 14px;margin-top:5px;border-top:1px solid #edf0f3}
+.caldate h3{font-size:15px;margin:0 0 4px}
+.calnav{display:flex;align-items:center;gap:5px}
+.calnavbtn{height:34px;min-width:35px;font-size:14px}
+.cal-today{font-size:11px;padding:0 13px}
+.weekstrip{padding:11px 20px}
+@media(max-width:900px){.calprimary-controls{flex-wrap:wrap}.cal-search{flex:1 1 210px}.calsecondary-controls{gap:7px}}
+@media(max-width:620px){.caltoolbar-squire{padding:12px 12px 0}.calprimary-controls{display:grid;grid-template-columns:1fr auto;gap:8px}.cal-search{width:100%;grid-column:1/-1}.cal-add{grid-column:1;grid-row:2}.calviewtoggle{grid-column:2;grid-row:2;margin:0}.calviewtoggle button{min-width:0;padding:0 9px}.calsecondary-controls{display:flex;align-items:center}.calfilter-label{width:100%;margin-bottom:0}.calcontrol-divider{display:none}.caltoolbtn{flex:1}.caldate-row{padding:14px 0 12px}.weekstrip{padding:10px 12px}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -138,7 +163,13 @@ tbody tr:hover{background:#f8f9fb}
   </div>
  </section>
  <section class="view" id="calendar"><div class="card pagecard calpage">
- <div class="caltoolbar"><div class="caldate"><div class="calnav"><button class="calnavbtn" onclick="shiftDate(-1)">‹</button><button class="calnavbtn" onclick="goToday()">Today</button><button class="calnavbtn" onclick="shiftDate(1)">›</button></div><div><h3 id="calDateTitle">Monday, December 14</h3><div class="subtle">Northside Barber Co. · Eastern Time</div></div></div><div class="calactions"><input class="search cal-search" id="calendarSearch" placeholder="Search appointments…" oninput="renderCalendar()"><button class="primary" onclick="openModal()">＋ Add appointment</button><label class="hide-cancelled"><input id="hideCancelled" type="checkbox" onchange="renderCalendar()"> Hide cancelled</label><div class="barber-filter" id="barberFilterWrap"><button type="button" class="filter barber-filter-trigger" id="barberFilterButton" aria-expanded="false" onclick="toggleBarberFilter(event)">Barbers <span id="barberFilterSummary">All selected</span> ▾</button><div class="barber-filter-menu" id="barberFilterMenu"></div></div><div class="calviewtoggle"><button class="selected" id="dayMode" onclick="setCalMode('day')">Side by Side</button><button id="weekMode" onclick="setCalMode('week')">Week</button><button id="listMode" onclick="showView('appointments')">List</button></div><button class="caltoolbtn" onclick="openBlockModal()">＋ Block time</button><button class="caltoolbtn" onclick="demoNotice('Waiting list')">Waiting List</button></div></div>
+ <div class="caltoolbar caltoolbar-squire">
+  <div class="calcontrol-row">
+   <div class="calprimary-controls"><input class="search cal-search" id="calendarSearch" placeholder="Search appointments…" oninput="renderCalendar()"><button class="primary cal-add" onclick="openModal()">＋ Add appointment</button><div class="calviewtoggle"><button class="selected" id="dayMode" onclick="setCalMode('day')">Side by Side</button><button id="weekMode" onclick="setCalMode('week')">Week</button><button id="listMode" onclick="showView('appointments')">List</button></div></div>
+   <div class="calsecondary-controls"><span class="calfilter-label">Filters</span><label class="hide-cancelled"><input id="hideCancelled" type="checkbox" onchange="renderCalendar()"> Hide cancelled</label><div class="barber-filter" id="barberFilterWrap"><button type="button" class="filter barber-filter-trigger" id="barberFilterButton" aria-expanded="false" onclick="toggleBarberFilter(event)">Barbers <span id="barberFilterSummary">All selected</span> ▾</button><div class="barber-filter-menu" id="barberFilterMenu"></div></div><span class="calcontrol-divider"></span><button class="caltoolbtn" onclick="openBlockModal()">＋ Block time</button><button class="caltoolbtn" onclick="demoNotice('Waiting list')">Waiting List</button></div>
+  </div>
+  <div class="caldate-row"><div class="caldate"><div><h3 id="calDateTitle">Monday, December 14, 2026</h3><div class="subtle">Northside Barber Co. · Eastern Time</div></div></div><div class="calnav"><button class="calnavbtn" onclick="shiftDate(-1)" aria-label="Previous date">‹</button><button class="calnavbtn cal-today" onclick="goToday()">Today</button><button class="calnavbtn" onclick="shiftDate(1)" aria-label="Next date">›</button></div></div>
+ </div>
  <div class="weekstrip" id="weekStrip"></div><div class="callegend"><span><i class="legenddot booked"></i>Appointment</span><span><i class="legenddot blocked"></i>Blocked time</span><span><i class="legenddot done"></i>Completed</span></div>
  <div class="schedulewrap"><div class="schedulegrid" id="calendarGrid"></div></div>
  </div></section>
